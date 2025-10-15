@@ -1,0 +1,608 @@
+------------------------------- lab 7a  CART----------------------------
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split,cross_val_score
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+iris = load_iris(as_frame=True)
+X = iris.data
+y = iris.target
+feature_names = iris.feature_names
+class_names = iris.target_names
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+clf = DecisionTreeClassifier(
+    criterion="gini",
+    max_depth=3,
+    random_state=42
+)
+
+cv_scores = cross_val_score(clf, X, y, cv=5)
+print(f"Cross-validation accuracy scores: {cv_scores}")
+print(f"Mean CV accuracy: {cv_scores.mean():.3f}\n")
+
+
+clf.fit(X_train, y_train)
+
+y_pred = clf.predict(X_test)
+
+print("Test accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred, target_names=class_names))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+
+
+sample = X_test.head(5).copy()
+sample_pred = clf.predict(sample)
+sample_display = sample.copy()
+sample_display["Actual"] = [class_names[i] for i in y_test.iloc[:5]]
+sample_display["Predicted"] = [class_names[i] for i in sample_pred]
+print("\nSample Predictions (first 5 test rows):\n", sample_display)
+
+
+
+plt.figure(figsize=(12, 8))
+plot_tree(
+    clf,
+    feature_names=feature_names,
+    class_names=class_names,
+    filled=True,
+    rounded=True,
+    proportion=True,
+    impurity=True
+)
+plt.title("CART Decision Tree (Gini, max_depth=3)")
+plt.tight_layout()
+plt.show()
+
+
+
+plt.figure(figsize=(8, 5))
+importances = clf.feature_importances_
+indices = np.argsort(importances)
+plt.barh(range(len(importances)), importances[indices])
+plt.yticks(range(len(importances)), np.array(feature_names)[indices])
+plt.xlabel("Feature Importance")
+plt.title("Feature Importances (CART)")
+plt.tight_layout()
+plt.show()
+
+
+
+
+
+---------------------------lab8 K-means clustering-----------------------------
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+
+X = np.array([
+    [4, 7],
+    [4, 6],
+    [3, 2],
+    [9, 4],
+    [1, 0],
+    [2, 7]
+])
+
+
+kmeans = KMeans(n_clusters=2, n_init=10, random_state=42)
+labels = kmeans.fit_predict(X)
+centroids = kmeans.cluster_centers_
+
+print("Cluster labels:", labels)
+print("Cluster centroids:\n", centroids)
+
+
+plt.scatter(X[:, 0], X[:, 1], c=labels, cmap="rainbow", s=100, label="Points")
+plt.scatter(centroids[:, 0], centroids[:, 1], c="black", marker="X", s=200, label="Centroids")
+plt.xlabel("X1")
+plt.ylabel("X2")
+plt.title("KMeans Clustering (k=2)")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+
+csv_path = "Air_Traffic.csv"
+df = pd.read_csv(csv_path)
+
+
+airline_passengers = (
+    df[["Published Airline", "Passenger Count"]]
+    .dropna()
+    .groupby("Published Airline", as_index=False)["Passenger Count"]
+    .sum()
+)
+
+
+X = airline_passengers[["Passenger Count"]].values
+
+n_samples = X.shape[0]
+assert n_samples >= 2
+
+
+candidate_ks = list(range(2, 7))
+actual_ks = []
+wcss = []
+silhouette_scores = []
+
+for k in candidate_ks:
+    if n_samples < k:
+
+        print(f"Skipping k={k} (only {n_samples} samples).")
+        continue
+
+    kmeans = KMeans(n_clusters=k, n_init=10, random_state=42)
+    labels = kmeans.fit_predict(X)
+    actual_ks.append(k)
+    wcss.append(kmeans.inertia_)
+
+
+    try:
+        s = silhouette_score(X, labels)
+    except Exception as e:
+        print(f"Silhouette failed for k={k}: {e}")
+        s = np.nan
+    silhouette_scores.append(s)
+
+print("ks used:", actual_ks)
+print("WCSS:", wcss)
+print("Silhouette:", silhouette_scores)
+
+
+plt.figure(figsize=(8,4))
+plt.plot(actual_ks, wcss, marker='o')
+plt.xlabel("Number of clusters (k)")
+plt.ylabel("WCSS (inertia)")
+plt.title("Elbow Method")
+plt.show()
+
+plt.figure(figsize=(8,4))
+plt.plot(actual_ks, silhouette_scores, marker='o')
+plt.xlabel("Number of clusters (k)")
+plt.ylabel("Silhouette score")
+plt.title("Silhouette vs k")
+plt.show()
+
+
+
+
+
+
+
+
+
+------------------------------------lab 9 linear SVM---------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_breast_cancer
+from sklearn.svm import SVC
+from sklearn.inspection import DecisionBoundaryDisplay
+
+cancer = load_breast_cancer()
+X = cancer.data[:, :2]
+y = cancer.target
+
+svm = SVC(kernel="linear", C=1.0)
+svm.fit(X, y)
+
+try:
+    val1 = float(input(f"Enter value for {cancer.feature_names[0]} (e.g., 10-20): "))
+    val2 = float(input(f"Enter value for {cancer.feature_names[1]} (e.g., 10-30): "))
+except ValueError:
+    print("Error: Please enter valid numerical values.")
+    exit()
+
+user_X = np.array([[val1, val2]])
+pred = svm.predict(user_X)[0]
+
+print("\nPrediction Result:")
+if pred == 0:
+    print("The model predicts: Malignant (cancerous tumor)")
+else:
+    print("The model predicts: Benign (non-cancerous tumor)")
+
+plt.figure(figsize=(10, 6))
+DecisionBoundaryDisplay.from_estimator(
+    svm,
+    X,
+    response_method="predict",
+    alpha=0.8,
+    cmap="Pastel1",
+    xlabel=cancer.feature_names[0],
+    ylabel=cancer.feature_names[1],
+)
+
+plt.scatter(
+    X[:, 0], X[:, 1],
+    c=y, cmap="Dark2", s=20, edgecolors="k",
+    label="Training data (0: Malignant, 1: Benign)"
+)
+
+plt.scatter(
+    user_X[0, 0], user_X[0, 1],
+    c="red" if pred == 0 else "green",
+    marker="*", s=200, edgecolors="k",
+    label=f"User input ({'Malignant' if pred == 0 else 'Benign'})"
+)
+
+plt.title("Linear SVM Decision Boundary with Breast Cancer Data")
+plt.legend()
+plt.grid(True, linestyle="--", alpha=0.7)
+plt.show()
+
+
+
+
+
+
+
+
+
+----------------------------classifier using perceptron------------------------
+
+from sklearn.linear_model import Perceptron
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import classification_report, accuracy_score
+
+iris = load_iris()
+
+X = iris.data[iris.target != 2, :2]
+y = iris.target[iris.target != 2]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42
+)
+
+clf = Perceptron(max_iter=1000, eta0=0.1, random_state=42)
+
+clf.fit(X_train, y_train)
+
+y_pred = clf.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+print("\nSample Predictions:")
+for i in range(5):
+    print(f"Input: {X_test[i]}  => Predicted: {y_pred[i]} , Actual: {y_test[i]}")
+
+
+
+
+
+
+-----------------------------lab11 MLP(No ML lib)------------------------------
+
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+def sigmoid_derivative(x):
+    return x * (1 - x)
+
+def softmax(x):
+    exp_vals = np.exp(x - np.max(x, axis=1, keepdims=True))
+    return exp_vals / np.sum(exp_vals, axis=1, keepdims=True)
+
+class MLPClassifier:
+    def __init__(self, input_size, hidden_size, output_size, learning_rate=0.1):
+        self.lr = learning_rate
+        self.W1 = np.random.randn(input_size, hidden_size) * 0.01
+        self.b1 = np.zeros((1, hidden_size))
+        self.W2 = np.random.randn(hidden_size, output_size) * 0.01
+        self.b2 = np.zeros((1, output_size))
+
+    def forward(self, X):
+        self.z1 = np.dot(X, self.W1) + self.b1
+        self.a1 = sigmoid(self.z1)
+        self.z2 = np.dot(self.a1, self.W2) + self.b2
+        self.a2 = softmax(self.z2)
+        return self.a2
+
+    def backward(self, X, y, output):
+        m = X.shape[0]
+        d_output = (output - y) / m
+        d_hidden = np.dot(d_output, self.W2.T) * sigmoid_derivative(self.a1)
+
+        self.W2 -= self.lr * np.dot(self.a1.T, d_output)
+        self.b2 -= self.lr * np.sum(d_output, axis=0, keepdims=True)
+        self.W1 -= self.lr * np.dot(X.T, d_hidden)
+        self.b1 -= self.lr * np.sum(d_hidden, axis=0, keepdims=True)
+
+    def train(self, X, y, epochs=1000):
+        for epoch in range(epochs):
+            output = self.forward(X)
+            self.backward(X, y, output)
+            if epoch % 100 == 0:
+                loss = -np.mean(np.sum(y * np.log(output + 1e-9), axis=1))
+                print(f"Epoch {epoch}, Loss: {loss:.6f}")
+
+    def predict(self, X):
+        probs = self.forward(X)
+        return np.argmax(probs, axis=1)
+
+iris = load_iris()
+X = iris.data
+y = iris.target.reshape(-1, 1)
+class_names = iris.target_names
+
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+encoder = OneHotEncoder(sparse_output=False)
+y_encoded = encoder.fit_transform(y)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y_encoded, test_size=0.2, random_state=42
+)
+
+mlp = MLPClassifier(input_size=4, hidden_size=8, output_size=3, learning_rate=0.1)
+mlp.train(X_train, y_train, epochs=1000)
+
+y_pred = mlp.predict(X_test)
+y_true = np.argmax(y_test, axis=1)
+accuracy = np.mean(y_pred == y_true)
+
+print("\nTest Accuracy:", accuracy)
+print("True Labels: ", y_true)
+print("Predicted Labels:", y_pred)
+
+print("\nEnter flower measurements to predict Iris class:")
+sepal_length = float(input("Sepal Length (cm): "))
+sepal_width = float(input("Sepal Width (cm): "))
+petal_length = float(input("Petal Length (cm): "))
+petal_width = float(input("Petal Width (cm): "))
+
+user_input = np.array([[sepal_length, sepal_width, petal_length, petal_width]])
+user_input_scaled = scaler.transform(user_input)
+user_pred = mlp.predict(user_input_scaled)[0]
+
+print("\nPredicted Class Label:", user_pred)
+print("Predicted Class Name:", class_names[user_pred])
+
+
+
+
+
+
+
+
+--------------MLP using tensor flow------------
+
+import tensorflow as tf
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+import numpy as np
+
+iris = load_iris()
+X, y = iris.data, iris.target.reshape(-1, 1)
+class_names = iris.target_names
+
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+encoder = OneHotEncoder(sparse_output=False)
+y = encoder.fit_transform(y)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+model = tf.keras.Sequential([
+    tf.keras.layers.Dense(8, activation='relu', input_shape=(4,)),
+    tf.keras.layers.Dense(8, activation='relu'),
+    tf.keras.layers.Dense(3, activation='softmax')
+])
+
+model.compile(optimizer='adam',
+              loss='categorical_crossentropy',
+              metrics=['accuracy'])
+
+model.fit(X_train, y_train, epochs=100, verbose=0)
+
+loss, acc = model.evaluate(X_test, y_test, verbose=0)
+print("Test Accuracy:", acc)
+
+y_pred = np.argmax(model.predict(X_test, verbose=0), axis=1)
+print("Predicted Labels on Test Data:", y_pred)
+
+print("\nEnter flower measurements to predict Iris class:")
+sepal_length = float(input("Sepal Length (cm): "))
+sepal_width = float(input("Sepal Width (cm): "))
+petal_length = float(input("Petal Length (cm): "))
+petal_width = float(input("Petal Width (cm): "))
+
+user_data = np.array([[sepal_length, sepal_width, petal_length, petal_width]])
+user_data_scaled = scaler.transform(user_data)
+
+user_pred = np.argmax(model.predict(user_data_scaled, verbose=0), axis=1)[0]
+print("\nPredicted Class Label:", user_pred)
+print("Predicted Class Name:", class_names[user_pred])
+
+
+
+
+
+
+
+-----------------------MLP using lib---------------------
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import accuracy_score
+
+iris = load_iris()
+X, y = iris.data, iris.target
+class_names = iris.target_names
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+mlp = MLPClassifier(
+    hidden_layer_sizes=(8, 8),
+    activation='relu',
+    solver='adam',
+    max_iter=1000,
+    random_state=42
+)
+
+mlp.fit(X_train, y_train)
+
+y_pred = mlp.predict(X_test)
+print("Test Accuracy:", accuracy_score(y_test, y_pred))
+
+print("\nEnter flower measurements to predict Iris class:")
+sepal_length = float(input("Sepal Length (cm): "))
+sepal_width = float(input("Sepal Width (cm): "))
+petal_length = float(input("Petal Length (cm): "))
+petal_width = float(input("Petal Width (cm): "))
+
+user_data = [[sepal_length, sepal_width, petal_length, petal_width]]
+user_data_scaled = scaler.transform(user_data)
+
+predicted_class = mlp.predict(user_data_scaled)[0]
+print("\nPredicted Class Label:", predicted_class)
+print("Predicted Class Name:", class_names[predicted_class])
+
+
+
+
+
+
+
+-----------------------------Random Forest-----------------------------
+
+
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+rf_model = RandomForestClassifier(n_estimators=100, random_state=42)
+rf_model.fit(X_train, y_train)
+rf_predictions = rf_model.predict(X_test)
+
+print("Random Forest Classifier Results")
+print("Accuracy:", accuracy_score(y_test, rf_predictions))
+print("Classification Report:\n", classification_report(y_test, rf_predictions))
+
+ada_model = AdaBoostClassifier(n_estimators=100, random_state=42)
+ada_model.fit(X_train, y_train)
+ada_predictions = ada_model.predict(X_test)
+
+print("\nAdaBoost Classifier Results")
+print("Accuracy:", accuracy_score(y_test, ada_predictions))
+print("Classification Report:\n", classification_report(y_test, ada_predictions))
+
+
+
+
+
+
+
+
+
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestRegressor, AdaBoostRegressor
+from sklearn.metrics import mean_squared_error, r2_score
+
+data = fetch_california_housing()
+X = data.data
+y = data.target
+
+print("Feature names (California Housing Dataset):")
+for i, feature in enumerate(data.feature_names):
+    print(f"{i+1}. {feature}")
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+rf_regressor = RandomForestRegressor(n_estimators=100, random_state=42)
+rf_regressor.fit(X_train, y_train)
+rf_predictions = rf_regressor.predict(X_test)
+
+print("Random Forest Regressor Results")
+print("Mean Squared Error:", mean_squared_error(y_test, rf_predictions))
+print("R² Score:", r2_score(y_test, rf_predictions))
+
+ada_regressor = AdaBoostRegressor(n_estimators=100, random_state=42)
+ada_regressor.fit(X_train, y_train)
+ada_predictions = ada_regressor.predict(X_test)
+
+print("\nAdaBoost Regressor Results")
+print("Mean Squared Error:", mean_squared_error(y_test, ada_predictions))
+print("R² Score:", r2_score(y_test, ada_predictions))
+
+print("\nEnter values to predict house price (use realistic values):")
+user_input = []
+for feature in data.feature_names:
+    value = float(input(f"Enter value for {feature}: "))
+    user_input.append(value)
+
+user_input = np.array(user_input).reshape(1, -1)
+
+rf_user_pred = rf_regressor.predict(user_input)[0]
+ada_user_pred = ada_regressor.predict(user_input)[0]
+
+print("\nPredicted Median House Value (in $100,000s):")
+print(f"Random Forest Prediction: {rf_user_pred:.3f}")
+print(f"AdaBoost Prediction: {ada_user_pred:.3f}")
+
+plt.figure(figsize=(12, 5))
+
+plt.subplot(1, 2, 1)
+plt.scatter(y_test, rf_predictions, alpha=0.5, color='green')
+plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'r--', lw=2)
+plt.xlabel('Actual Values')
+plt.ylabel('Predicted Values')
+plt.title('Random Forest Regressor')
+
+plt.subplot(1, 2, 2)
+plt.scatter(y_test, ada_predictions, alpha=0.5, color='blue')
+plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'r--', lw=2)
+plt.xlabel('Actual Values')
+plt.ylabel('Predicted Values')
+plt.title('AdaBoost Regressor')
+
+plt.tight_layout()
+plt.show()
+

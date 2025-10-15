@@ -1,0 +1,451 @@
+--------------------lab 1    Descriptive anslysis -------------------
+
+import pandas as pd
+
+df = pd.read_csv("titanic.csv")
+print(df.head())
+print(df.info())
+print(df.describe())
+
+
+df['Age'] = df['Age'].fillna(df['Age'].median())
+df['Embarked'] = df['Embarked'].fillna(df['Embarked'].mode()[0])
+print(df.isnull().sum())
+
+
+print("Mean Age:", df['Age'].mean())
+print("Median Age:", df['Age'].median())
+print("Mode Age:", df['Age'].mode()[0])
+
+print(df['Sex'].value_counts())
+print(df['Pclass'].value_counts())
+print(df['Embarked'].value_counts())
+print(df['Survived'].value_counts())
+
+print(df.groupby(['Sex', 'Survived'])['Survived'].count())
+print(df.groupby(['Pclass', 'Survived'])['Survived'].count())
+
+
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.histplot(df['Age'], kde=True)
+plt.title("Age Distribution")
+plt.show()
+
+sns.countplot(x='Sex', data=df)
+plt.title("Count by Gender")
+plt.show()
+
+sns.countplot(x='Survived', hue='Sex', data=df)
+plt.title("Survival by Gender")
+plt.show()
+
+sns.countplot(x='Pclass', hue='Survived', data=df)
+plt.title("Survival by Class")
+plt.show()
+
+sns.boxplot(x='Survived', y='Age', data=df)
+plt.title("Age vs Survival")
+plt.show()
+
+numeric_df = df.select_dtypes(include=['number'])
+
+sns.heatmap(numeric_df.corr(), annot=True, cmap='coolwarm')
+plt.title("Correlation Heatmap")
+plt.show()
+
+
+
+df['FamilySize'] = df['SibSp'] + df['Parch'] + 1
+
+sns.violinplot(x='Survived', y='FamilySize', data=df)
+plt.title("Survival by Family Size")
+plt.show()
+
+print(df.groupby('FamilySize')['Survived'].mean())
+
+
+
+----------------------lab2(Data pre-processig)----------------------------
+
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = pd.read_excel('Online Retail.xlsx')
+print(df.head())
+print(df.info())
+
+df = df.dropna(subset=['CustomerID'])
+
+df = df[(df['Quantity'] > 0) & (df['UnitPrice'] > 0)]
+
+print(df.info())
+
+
+print("Quantity - Mean:", df['Quantity'].mean())
+print("Quantity - Median:", df['Quantity'].median())
+print("Quantity - Mode:", df['Quantity'].mode()[0])
+print("Quantity - Std Dev:", df['Quantity'].std())
+
+print("UnitPrice - Mean:", df['UnitPrice'].mean())
+print("UnitPrice - Median:", df['UnitPrice'].median())
+print("UnitPrice - Mode:", df['UnitPrice'].mode()[0])
+print("UnitPrice - Std Dev:", df['UnitPrice'].std())
+
+df['TotalSales'] = df['Quantity'] * df['UnitPrice']
+customer_spend = df.groupby('CustomerID')['TotalSales'].sum().reset_index().sort_values(by='TotalSales', ascending=False)
+print(customer_spend.head())
+
+sns.histplot(df['Quantity'], kde=True)
+plt.title('Quantity Distribution')
+plt.show()
+
+sns.boxplot(x=df['UnitPrice'])
+plt.title('Unit Price Boxplot')
+plt.show()
+
+sns.kdeplot(df['TotalSales'], shade=True)
+plt.title('Total Sales KDE')
+plt.show()
+
+country_customer = df.groupby(['Country', 'CustomerID'])['TotalSales'].sum().reset_index()
+print(country_customer.head())
+
+top_products = df.groupby('StockCode')['Quantity'].sum().sort_values(ascending=False).head(10)
+print(top_products)
+
+top_customers = customer_spend.head(10)
+sns.barplot(x='CustomerID', y='TotalSales', data=top_customers)
+plt.title('Top 10 Customers by Total Spend')
+plt.xticks(rotation=45)
+plt.show()
+
+country_sales = df.groupby('Country')['TotalSales'].sum().sort_values(ascending=False)
+country_sales.plot(kind='pie', autopct='%1.1f%%', figsize=(8, 8))
+plt.title('Country-wise Sales Distribution')
+plt.ylabel('')
+plt.show()
+
+df['InvoiceDate'] = pd.to_datetime(df['InvoiceDate'])
+df['Month'] = df['InvoiceDate'].dt.to_period('M')
+monthly_sales = df.groupby('Month')['TotalSales'].sum()
+monthly_sales.plot(kind='line', marker='o')
+plt.title('Monthly Sales Trend')
+plt.xticks(rotation=45)
+plt.ylabel('Total Sales')
+plt.show()
+
+print("\n High-value customers:\n", top_customers)
+
+print("\n Peak purchasing months:\n", monthly_sales.sort_values(ascending=False).head())
+
+print("\n Underperforming products (bottom 10 by quantity sold):\n",
+      df.groupby('StockCode')['Quantity'].sum().sort_values().head(10))
+
+
+
+
+
+
+
+
+
+------------lab 3 find-s ----------------
+data = [
+    ['Sunny', 'Warm', 'Normal', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Rainy', 'Cold', 'High', 'Strong', 'Warm', 'Change', 'No'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Cool', 'Change', 'Yes']
+]
+
+hypothesis = ['∅'] * (len(data[0]) - 1)
+
+print(hypothesis)
+for example in data:
+    if example[-1] == 'Yes':
+        hypothesis = example[:-1]
+        break
+
+print(hypothesis)
+
+
+for example in data:
+    if example[-1] == 'Yes':
+        for i in range(len(hypothesis)):
+            if hypothesis[i] != example[i]:
+                hypothesis[i] = '?'
+print(hypothesis)
+
+
+
+
+
+
+
+
+-----------------------------lab 3 candidate--------------------------
+data = [
+    ['sunny', 'warm', 'normal', 'strong', 'warm', 'same', 'Yes'],
+    ['sunny', 'warm', 'high', 'strong', 'warm', 'same', 'Yes'],
+    ['rainy', 'cold', 'high', 'strong', 'warm', 'change', 'No'],
+    ['sunny', 'warm', 'high', 'strong', 'cool', 'change', 'Yes']
+]
+
+def candidate_elimination(data):
+    n_features = len(data[0]) - 1
+    S = ['0'] * n_features
+    G = [['?'] * n_features]
+
+    for idx, instance in enumerate(data):
+        x, label = instance[:-1], instance[-1]
+
+        if label.lower() == 'yes':
+
+            for i in range(n_features):
+                if S[i] == '0':
+                    S[i] = x[i]
+                elif S[i] != x[i]:
+                    S[i] = '?'
+
+
+            G = [g for g in G if all(s == g[i] or g[i] == '?' for i, s in enumerate(S))]
+
+        else:
+
+            G_new = []
+            for g in G:
+                for i in range(n_features):
+                    if g[i] == '?':
+                        if S[i] != '?' and S[i] != x[i]:
+                            new_hypo = g.copy()
+                            new_hypo[i] = S[i]
+                            if new_hypo not in G_new:
+                                G_new.append(new_hypo)
+
+
+            G = [h for h in G_new if all(s == '?' or h[i] == '?' or h[i] == s for i, s in enumerate(S))]
+
+    print("\nFinal Specific Hypothesis S:", S)
+    print("Final General Hypothesis G:", G)
+
+candidate_elimination(data)
+
+
+
+
+
+
+
+
+
+--------------------------lab 5 linear regression-----------------------------
+
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, r2_score
+
+
+data = {
+    'Hours_Studied': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    'Marks':         [35, 40, 50, 52, 60, 62, 70, 75, 85, 95]
+}
+
+df = pd.DataFrame(data)
+
+
+X = df[['Hours_Studied']]
+y = df['Marks']
+
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)
+
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+
+y_pred = model.predict(X_test)
+
+
+print("Mean Squared Error:", mean_squared_error(y_test, y_pred))
+print("R² Score:", r2_score(y_test, y_pred))
+
+
+hours = 6.5
+predicted_marks = model.predict([[hours]])[0]
+print(f"Predicted Marks for {hours} hours studied: {predicted_marks:.2f}")
+
+
+plt.figure(figsize=(8, 5))
+plt.scatter(X, y, color='blue', label='Actual Data')
+plt.plot(X, model.predict(X), color='red', linewidth=2, label='Regression Line')
+plt.xlabel('Hours Studied')
+plt.ylabel('Marks')
+plt.title('Linear Regression: Hours Studied vs Marks')
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+-----------------------------lab 5 linear regression 2-------------------------
+
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report
+
+
+data = {
+    'Hours_Studied': [1, 2, 2.5, 3, 3.5, 4, 5, 6, 6.5, 7, 8, 9],
+    'Passed':        [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1]
+}
+
+df = pd.DataFrame(data)
+
+
+X = df[['Hours_Studied']]
+y = df['Passed']
+
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)
+
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Classification Report:\n", classification_report(y_test, y_pred))
+
+hours = 4.5
+prob = model.predict_proba([[hours]])[0][1]
+prediction = model.predict([[hours]])[0]
+print(f"Predicted Probability of Passing for {hours} hours: {prob:.2f}")
+print("Prediction:", "Pass" if prediction == 1 else "Fail")
+
+X_plot = np.linspace(0, 10, 100).reshape(-1, 1)
+y_probs = model.predict_proba(X_plot)[:, 1]
+
+plt.figure(figsize=(8, 5))
+plt.scatter(X, y, color='blue', label='Actual Data')
+plt.plot(X_plot, y_probs, color='red', linewidth=2, label='Logistic Curve')
+plt.xlabel('Hours Studied')
+plt.ylabel('Probability of Passing')
+plt.title('Logistic Regression: Hours Studied vs Probability of Passing')
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+
+
+
+
+
+
+
+-------------------lab 6 C45---------------
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.metrics import accuracy_score, classification_report
+
+data = {
+    'Outlook': ['Sunny', 'Sunny', 'Overcast', 'Rain', 'Rain', 'Rain', 'Overcast',
+                'Sunny', 'Sunny', 'Rain', 'Sunny', 'Overcast', 'Overcast', 'Rain'],
+    'Temperature': ['Hot', 'Hot', 'Hot', 'Mild', 'Cool', 'Cool', 'Cool',
+                    'Mild', 'Cool', 'Mild', 'Mild', 'Mild', 'Hot', 'Mild'],
+    'Humidity': ['High', 'High', 'High', 'High', 'Normal', 'Normal', 'Normal',
+                 'High', 'Normal', 'Normal', 'Normal', 'High', 'Normal', 'High'],
+    'Wind': ['Weak', 'Strong', 'Weak', 'Weak', 'Weak', 'Strong', 'Strong',
+             'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 'Weak', 'Strong'],
+    'PlayTennis': ['No', 'No', 'Yes', 'Yes', 'Yes', 'No', 'Yes',
+                   'No', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No']
+}
+
+df = pd.DataFrame(data)
+
+df_encoded = pd.get_dummies(df[['Outlook', 'Temperature', 'Humidity', 'Wind']])
+y = df['PlayTennis'].map({'No': 0, 'Yes': 1})
+
+X_train, X_test, y_train, y_test = train_test_split(
+    df_encoded, y, test_size=0.3, random_state=42
+)
+
+model = DecisionTreeClassifier(criterion='entropy', random_state=42)
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+tree_rules = export_text(model, feature_names=list(X_train.columns))
+print("\nDecision Tree Rules:\n", tree_rules)
+
+
+
+
+
+
+
+
+
+
+
+
+--------------ID3 lab 6b-----------------
+
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+data = {
+    'Outlook': ['Sunny', 'Sunny', 'Overcast', 'Rain', 'Rain', 'Rain', 'Overcast',
+                'Sunny', 'Sunny', 'Rain', 'Sunny', 'Overcast', 'Overcast', 'Rain'],
+    'Temperature': ['Hot', 'Hot', 'Hot', 'Mild', 'Cool', 'Cool', 'Cool',
+                    'Mild', 'Cool', 'Mild', 'Mild', 'Mild', 'Hot', 'Mild'],
+    'Humidity': ['High', 'High', 'High', 'High', 'Normal', 'Normal', 'Normal',
+                 'High', 'Normal', 'Normal', 'Normal', 'High', 'Normal', 'High'],
+    'Wind': ['Weak', 'Strong', 'Weak', 'Weak', 'Weak', 'Strong', 'Strong',
+             'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 'Weak', 'Strong'],
+    'PlayTennis': ['No', 'No', 'Yes', 'Yes', 'Yes', 'No', 'Yes',
+                   'No', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No']
+}
+
+df = pd.DataFrame(data)
+
+X = df[['Outlook', 'Temperature', 'Humidity', 'Wind']]
+y = df['PlayTennis']
+
+X_encoded = pd.get_dummies(X)
+
+model = DecisionTreeClassifier(criterion='entropy')
+
+model.fit(X_encoded, y)
+
+
+tree_rules = export_text(model, feature_names=list(X_encoded.columns))
+print(tree_rules)
