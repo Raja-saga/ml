@@ -1,0 +1,880 @@
+# CA3301: Data Manipulation using NumPy and Pandas
+
+# Import required libraries
+import numpy as np
+import pandas as pd
+
+# NumPy Tasks
+
+# 1. Create a NumPy array of shape (3,4) filled with random integers from 1 to 100
+arr1 = np.random.randint(1, 101, size=(3, 4))
+print("1. Array (3x4) of random ints:\n", arr1)
+
+# 2. Reshape a 1D array into 2D (e.g., 1D array of 16 elements → 4x4)
+arr2 = np.arange(16) # creates a 1D array [0,1,...,15]
+arr2_reshaped = arr2.reshape((4, 4))
+print("\n2. 1D array reshaped to 4x4:\n", arr2_reshaped)
+
+# 3. Element-wise addition, subtraction, and multiplication of two arrays
+a = np.array([1, 2, 3, 4])
+b = np.array([10, 20, 30, 40])
+print("\n3. Element-wise Addition:", a + b)
+print("Element-wise Subtraction:", a - b)
+print("Element-wise Multiplication:", a * b)
+
+# 4. Extract all even numbers from a NumPy array
+arr3 = np.array([11, 22, 33, 44, 55, 66, 77, 88])
+evens = arr3[arr3 % 2 == 0]
+print("\n4. Even numbers extracted:", evens)
+
+# 5. Find max, min, and mean of a 2D NumPy array
+print("\n5. Max:", arr1.max())
+print("Min:", arr1.min())
+print("Mean:", arr1.mean())
+
+# 6. Import and export data using NumPy library functions
+np.save('my_array.npy', arr1)          # save array to a .npy file
+loaded_arr = np.load('my_array.npy')   # load array from .npy file
+print("\n6. Loaded Array from file:\n", loaded_arr)
+
+# Pandas Tasks
+
+# 7. Create a Series from a Python list & perform slicing
+lst = [10, 20, 30, 40, 50]
+ser = pd.Series(lst)
+print("\n7. Series created from list:", ser)
+print("Sliced Series [1:4]:", ser[1:4])
+
+# 8. Create a DataFrame from a dictionary & add 'Status' column
+data = {
+    'Name': ['Alice', 'Bob', 'Cathy', 'David'],
+    'Score': [45, 78, 62, 90]
+}
+df = pd.DataFrame(data)
+df['Status'] = ['Pass' if x >= 60 else 'Fail' for x in df['Score']]
+print("\n8. DataFrame with Status column:\n", df)
+
+# 9. Load a CSV file and do analysis (let's simulate loading students.csv)
+# For demonstration, create a DataFrame and save to CSV first
+df.to_csv('students.csv', index=False)  # Create a sample CSV
+
+# Load CSV file
+df_loaded = pd.read_csv('students.csv')
+
+# Display first 5 rows
+print("\n9. First 5 rows of loaded DataFrame:\n", df_loaded.head())
+
+# Show column-wise summary statistics
+print("\nSummary statistics:\n", df_loaded.describe())
+
+# Filter all rows where Score > 75
+filtered_df = df_loaded[df_loaded['Score'] > 75]
+print("\nFiltered rows where Score > 75:\n", filtered_df)
+
+# 10. Export the updated DataFrame to a new CSV file
+df_loaded.to_csv('students_updated.csv', index=False)
+print("\n10. Updated DataFrame exported to students_updated.csv")
+
+
+-------------------------------------------------------------------
+# CA3301: Machine Learning Lab 1
+# Importing and Exporting Data using NumPy and Pandas
+
+import numpy as np
+import pandas as pd
+
+# ------------------------------------
+# 1. Import data from a .txt file using NumPy
+# ------------------------------------
+# (Example assumes 'data.txt' file exists with numbers separated by spaces or commas)
+# Example content of data.txt → 1 2 3 4 5 6 7 8 9
+
+print("\n1. Importing data from data.txt using NumPy:")
+data = np.loadtxt('data.txt', delimiter=' ')
+print("Data from file:\n", data)
+
+# ------------------------------------
+# 2. Export a NumPy array to a .csv file
+# ------------------------------------
+print("\n2. Exporting NumPy array to output.csv:")
+arr = np.array([[10, 20], [30, 40]])
+np.savetxt('output.csv', arr, delimiter=',', fmt='%d')
+print("Array saved to output.csv:")
+print(arr)
+
+# ------------------------------------
+# 3. Read a .csv file using Pandas and display the first 5 rows
+# ------------------------------------
+# (Example assumes 'students.csv' exists or you can create a sample one)
+# Example CSV content:
+# Name,Score
+# Tom,88
+# Jerry,76
+# Spike,93
+
+print("\n3. Reading students.csv using Pandas:")
+df = pd.read_csv('students.csv')
+print("First 5 rows of the DataFrame:")
+print(df.head())
+
+# ------------------------------------
+# 4. Create a Pandas DataFrame and save it to Excel format
+# ------------------------------------
+print("\n4. Creating a new DataFrame and exporting to Excel:")
+data_dict = {
+    'Name': ['Alice', 'Bob', 'Charlie', 'David'],
+    'Score': [85, 58, 74, 91]
+}
+df2 = pd.DataFrame(data_dict)
+print(df2)
+
+# Export to Excel file (requires openpyxl installed)
+df2.to_excel('students_output.xlsx', index=False)
+print("Data exported to students_output.xlsx")
+
+# ------------------------------------
+# OPTIONAL Advanced Example
+# Modify data and export updated CSV
+# ------------------------------------
+print("\n(Optional) Processing sales.csv data:")
+# Example sales.csv content:
+# Product,Price,Quantity
+# Pen,10,5
+# Notebook,50,3
+# Pencil,5,10
+
+df_sales = pd.read_csv('sales.csv')
+df_sales['Total'] = df_sales['Price'] * df_sales['Quantity']
+print("Processed Data:\n", df_sales)
+df_sales.to_csv('sales_updated.csv', index=False)
+print("Updated sales exported to sales_updated.csv")
+
+-------------------------------------
+# Data Preprocessing: All-in-One Example
+
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.feature_selection import VarianceThreshold
+from scipy.stats import zscore
+
+# 1. Create the sample dataset
+data = {
+    'Name': ['Alice', 'Bob', 'Charlie', 'David', 'Eve'],
+    'Age': [25, np.nan, 35, 45, 29],
+    'Gender': ['F', 'M', 'M', np.nan, 'F'],
+    'Income': [50000, 60000, 80000, 120000, np.nan],
+    'Loan_Status': ['Y', 'N', 'Y', 'N', 'Y']
+}
+df = pd.DataFrame(data)
+print("Original DataFrame:\n", df)
+
+# 2. Handling Missing Values
+print("\nMissing values per column:\n", df.isnull().sum())
+df['Age'].fillna(df['Age'].mean(), inplace=True)
+df['Gender'].fillna(df['Gender'].mode()[0], inplace=True)
+df['Income'].fillna(df['Income'].median(), inplace=True)
+print("\nDataFrame after filling missing values:\n", df)
+
+# 3. Encoding Categorical Variables
+le = LabelEncoder()
+df['Gender'] = le.fit_transform(df['Gender'])        # F=0, M=1
+df['Loan_Status'] = le.fit_transform(df['Loan_Status'])  # N=0, Y=1
+print("\nDataFrame after label encoding:\n", df)
+
+# 4. Feature Scaling (Standardization)
+scaler = StandardScaler()
+df[['Age', 'Income']] = scaler.fit_transform(df[['Age', 'Income']])
+print("\nDataFrame after standardization:\n", df)
+
+# 5. Outlier Detection and Treatment
+z_scores = zscore(df[['Age', 'Income']])
+outliers = (np.abs(z_scores) > 3).any(axis=1)
+print("\nOutliers detected:\n", df[outliers])
+# Example: Cap Income if z-score > 2.5 (for demonstration)
+df['Income'] = np.where(df['Income'] > 2.5, 2.5, df['Income'])
+print("\nDataFrame after capping outliers in Income:\n", df)
+
+# 6. Feature Selection (Optional)
+selector = VarianceThreshold(threshold=0.1)
+selected_features = selector.fit_transform(df[['Age', 'Income', 'Gender']])
+print("\nSelected features (after variance threshold):\n", selected_features)
+
+# 7. Final Preprocessed Data
+print("\nFinal preprocessed DataFrame:\n", df)
+
+
+------------------------------------
+
+#find s
+# Step 1: Define the training dataset
+# Each row: [Sky, AirTemp, Humidity, Wind, Water, Forecast, EnjoySport]
+data = [
+    ['Sunny', 'Warm', 'Normal', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Rainy', 'Cold', 'High', 'Strong', 'Warm', 'Change', 'No'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Cool', 'Change', 'Yes']
+]
+
+# Step 2: Initialize hypothesis with most specific values
+hypothesis = ['ϕ'] * (len(data[0]) - 1)  # 6 attributes, ignore label
+
+# Step 3: Find first positive example to start with
+for example in data:
+    if example[-1] == 'Yes':
+        hypothesis = example[:-1]  # All features (excluding label)
+        break  # Found first positive sample
+
+# Step 4: Compare and update hypothesis using other positive examples
+for example in data:
+    if example[-1] == 'Yes':  # Only positive examples
+        for i in range(len(hypothesis)):
+            if hypothesis[i] != example[i]:  # Conflict
+                hypothesis[i] = '?'  # Generalize
+
+# Step 5: Output the final hypothesis
+print("Final Hypothesis:", hypothesis)
+-----------------------------------------------------------
+# Candidate Elimination Algorithm for EnjoySport Dataset
+
+def consistent(hypothesis, example):
+    """Check if hypothesis is consistent with example."""
+    for h, e in zip(hypothesis, example):
+        if h != '?' and h != e:
+            return False
+    return True
+
+def more_specific(h1, h2):
+    """Return True if h1 is more specific than h2."""
+    more_spec = False
+    for x, y in zip(h1, h2):
+        if x == '?' and y != '?':
+            return False
+        elif x != '?' and y == '?':
+            more_spec = True
+        elif x != y:
+            return False
+    return more_spec
+
+def candidate_elimination(training_data):
+    # Step 1: Initialize S and G
+    num_attributes = len(training_data[0]) - 1
+    S = [['ϕ'] * num_attributes]  # Most specific hypothesis
+    G = [['?'] * num_attributes]  # Most general hypothesis
+
+    # Step 2: Process each training example
+    for example in training_data:
+        attributes, label = example[:-1], example[-1]
+        if label == 'Yes':
+            # Remove hypotheses from G that do not cover the example
+            G = [g for g in G if consistent(g, attributes)]
+            # Generalize S minimally to include the example
+            for s in S:
+                for i in range(num_attributes):
+                    if s[i] == 'ϕ':
+                        s[i] = attributes[i]
+                    elif s[i] != attributes[i]:
+                        s[i] = '?'
+            # Remove more general hypotheses from S
+            S = [S[0]]  # only one minimal generalization needed for positive samples
+        elif label == 'No':
+            # Remove hypotheses from S that cover the negative example
+            S = [s for s in S if not consistent(s, attributes)]
+            # Specialize G minimally to exclude the negative example
+            new_G = []
+            for g in G:
+                if consistent(g, attributes):
+                    for i in range(num_attributes):
+                        if g[i] == '?':
+                            for val in set(attr[i] for attr in training_data):
+                                if val != attributes[i]:
+                                    new_hypo = g.copy()
+                                    new_hypo[i] = val
+                                    new_G.append(new_hypo)
+                        else:
+                            new_G.append(g)
+                else:
+                    new_G.append(g)
+            G = new_G
+            # Prune G: Remove more specific hypotheses from G
+            G = [g for g in G if any(not more_specific(g, h) for h in G if g != h)]
+    return S, G
+
+# Sample training data
+training_data = [
+    ['Sunny', 'Warm', 'Normal', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Rainy', 'Cold', 'High', 'Strong', 'Warm', 'Change', 'No'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Cool', 'Change', 'Yes']
+]
+
+S_final, G_final = candidate_elimination(training_data)
+print("Final Specific Hypothesis S:", S_final)
+print("Final General Hypothesis G:", G_final)
+
+
+------------------------------------------------
+pip install scikit-learn pandas numpy matplotlib
+
+
+=============================
+linear regression
+=========================
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error
+
+# Step 1: Create the dataset
+# Area (sq ft) vs Price (lakhs)
+data = {
+    'Area': [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000],
+    'Price': [30, 50, 70, 85, 110, 130, 150, 165]
+}
+df = pd.DataFrame(data)
+
+# Step 2: Prepare features and labels
+X = df[['Area']]
+y = df['Price']
+
+# Step 3: Split into training and test sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Step 4: Create and train the model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Step 5: Make predictions
+y_pred = model.predict(X_test)
+
+# Step 6: Evaluate the model
+mse = mean_squared_error(y_test, y_pred)
+print("Mean Squared Error:", mse)
+print("Model Coefficient (slope):", model.coef_[0])
+print("Model Intercept:", model.intercept_)
+
+# Step 7: Predict for a new area
+new_area = 3200
+predicted_price = model.predict([[new_area]])
+print(f"Predicted price for {new_area} sq ft: {predicted_price[0]:.2f} lakhs")
+
+# Step 8: Visualize the regression line
+plt.scatter(X, y, color='blue', label='Actual Data')
+plt.plot(X, model.predict(X), color='red', linewidth=2, label='Regression Line')
+plt.xlabel('Area (sq ft)')
+plt.ylabel('Price (lakhs)')
+plt.title('Linear Regression: Area vs Price')
+plt.legend()
+plt.grid(True)
+plt.show()
+
+------------------------------------------------------
+logistic_regression_student_pass.py
+
+pip install scikit-learn pandas numpy matplotlib
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report
+
+# Step 1: Create the dataset
+data = {
+    'Hours_Studied': [1, 2, 2.5, 3, 3.5, 4, 5, 6, 6.5, 7, 8, 9],
+    'Passed': [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1]
+}
+df = pd.DataFrame(data)
+
+# Step 2: Prepare features and labels
+X = df[['Hours_Studied']]
+y = df['Passed']
+
+# Step 3: Split into training and test sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)
+
+# Step 4: Create and train the model
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+# Step 5: Make predictions
+y_pred = model.predict(X_test)
+
+# Step 6: Evaluate the model
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Classification Report:\n", classification_report(y_test, y_pred))
+
+# Step 7: Predict for a new student
+hours = 4.5
+prob = model.predict_proba([[hours]])[0][1]
+prediction = model.predict([[hours]])[0]
+print(f"Predicted Probability of Passing if studied {hours} hours: {prob:.2f}")
+print("Prediction:", "Pass" if prediction == 1 else "Fail")
+
+# Step 8: Visualize the logistic curve
+X_plot = np.linspace(0, 10, 100).reshape(-1, 1)
+y_probs = model.predict_proba(X_plot)[:, 1]
+plt.figure(figsize=(8, 5))
+plt.scatter(X, y, color='blue', label='Actual Data')
+plt.plot(X_plot, y_probs, color='red', linewidth=2, label='Logistic Curve')
+plt.xlabel('Hours Studied')
+plt.ylabel('Probability of Passing')
+plt.title('Logistic Regression: Hours Studied vs Probability of Passing')
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+------------------------------------
+cart_classifier_iris.py
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+# 1) Load the Iris dataset
+iris = load_iris(as_frame=True)
+X = iris.data
+y = iris.target
+feature_names = iris.feature_names
+class_names = iris.target_names
+
+# 2) Train/test split (80% train, 20% test)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# 3) Create the CART classifier (Gini impurity)
+clf = DecisionTreeClassifier(criterion="gini", max_depth=3, random_state=42)
+
+# 4) Train the model
+clf.fit(X_train, y_train)
+
+# 5) Predict on test set
+y_pred = clf.predict(X_test)
+
+# 6) Evaluate performance
+print("Test accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred, target_names=class_names))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+# 7) Show a few sample predictions
+sample = X_test.head(5).copy()
+sample_pred = clf.predict(sample)
+sample_display = sample.copy()
+sample_display["Actual"] = [class_names[i] for i in y_test.iloc[:5]]
+sample_display["Predicted"] = [class_names[i] for i in sample_pred]
+print("\nSample Predictions (first 5 test rows):\n", sample_display)
+
+# 8) Visualize the decision tree
+plt.figure(figsize=(12, 8))
+plot_tree(
+    clf,
+    feature_names=feature_names,
+    class_names=class_names,
+    filled=True,
+    rounded=True,
+    proportion=True,
+    impurity=True
+)
+plt.title("CART Decision Tree (Gini, max_depth=3)")
+plt.tight_layout()
+plt.show()
+
+# 9) Visualize feature importances
+plt.figure(figsize=(8, 5))
+importances = clf.feature_importances_
+indices = np.argsort(importances)
+plt.barh(range(len(importances)), importances[indices])
+plt.yticks(range(len(importances)), np.array(feature_names)[indices])
+plt.xlabel("Feature importance")
+plt.title("Feature Importances (CART)")
+plt.tight_layout()
+plt.show()
+
+
+-------------------------------------------
+svm_breast_cancer_classifier.py
+
+from sklearn.datasets import load_breast_cancer
+import matplotlib.pyplot as plt
+from sklearn.inspection import DecisionBoundaryDisplay
+from sklearn.svm import SVC
+import numpy as np
+
+# Load dataset
+cancer = load_breast_cancer()
+X = cancer.data[:, :2]  # only first two features
+y = cancer.target       # target labels
+
+# Train linear SVM
+svm = SVC(kernel="linear", C=1)
+svm.fit(X, y)
+
+# Get user input and predict
+val1 = float(input(f"Enter value for {cancer.feature_names[0]}: "))
+val2 = float(input(f"Enter value for {cancer.feature_names[1]}: "))
+user_X = np.array([[val1, val2]])
+pred = svm.predict(user_X)[0]
+if pred == 0:
+    print("The model predicts: Malignant (cancerous tumor)")
+else:
+    print("The model predicts: Benign (non-cancerous tumor)")
+
+# ---- Plot decision boundary and data ----
+DecisionBoundaryDisplay.from_estimator(
+    svm, X, response_method="predict", alpha=0.8, cmap="Pastel1",
+    xlabel=cancer.feature_names[0], ylabel=cancer.feature_names[1],
+)
+# Plot training points
+plt.scatter(X[:, 0], X[:, 1], c=y, s=20, edgecolors="k", label="Training data")
+# Plot user input point with a star marker
+plt.scatter(
+    user_X[0, 0], user_X[0, 1],
+    c="red" if pred == 0 else "green", marker="*", s=200, edgecolors="k", label="User input"
+)
+plt.legend()
+plt.show()
+
+
+
+-------------------------------------------------------
+ mlp_iris_scratch.py
+
+
+ import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+# --- Activation Functions ---
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+def sigmoid_derivative(x):
+    return x * (1 - x)
+
+def softmax(x):
+    exp_vals = np.exp(x - np.max(x, axis=1, keepdims=True))  # stability trick
+    return exp_vals / np.sum(exp_vals, axis=1, keepdims=True)
+
+# --- MLP Classifier ---
+class MLPClassifier:
+    def __init__(self, input_size, hidden_size, output_size, learning_rate=0.1):
+        self.lr = learning_rate
+        self.W1 = np.random.randn(input_size, hidden_size) * 0.01
+        self.b1 = np.zeros((1, hidden_size))
+        self.W2 = np.random.randn(hidden_size, output_size) * 0.01
+        self.b2 = np.zeros((1, output_size))
+
+    def forward(self, X):
+        self.z1 = np.dot(X, self.W1) + self.b1
+        self.a1 = sigmoid(self.z1)
+        self.z2 = np.dot(self.a1, self.W2) + self.b2
+        self.a2 = softmax(self.z2)
+        return self.a2
+
+    def backward(self, X, y, output):
+        m = X.shape[0]
+        d_output = (output - y) / m
+        d_hidden = np.dot(d_output, self.W2.T) * sigmoid_derivative(self.a1)
+        # Update weights
+        self.W2 -= self.lr * np.dot(self.a1.T, d_output)
+        self.b2 -= self.lr * np.sum(d_output, axis=0, keepdims=True)
+        self.W1 -= self.lr * np.dot(X.T, d_hidden)
+        self.b1 -= self.lr * np.sum(d_hidden, axis=0, keepdims=True)
+
+    def train(self, X, y, epochs=1000):
+        for epoch in range(epochs):
+            output = self.forward(X)
+            self.backward(X, y, output)
+            if epoch % 100 == 0:
+                loss = -np.mean(np.sum(y * np.log(output + 1e-9), axis=1))
+                print(f"Epoch {epoch}, Loss: {loss:.6f}")
+
+    def predict(self, X):
+        probs = self.forward(X)
+        return np.argmax(probs, axis=1)
+
+# --- Load and Prepare Iris Data ---
+iris = load_iris()
+X = iris.data
+y = iris.target.reshape(-1, 1)
+class_names = iris.target_names
+
+# Normalize features
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+# One-hot encode labels
+encoder = OneHotEncoder(sparse_output=False)
+y_encoded = encoder.fit_transform(y)
+
+# Train/test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y_encoded, test_size=0.2, random_state=42
+)
+
+# --- Train the Model ---
+mlp = MLPClassifier(input_size=4, hidden_size=8, output_size=3, learning_rate=0.1)
+mlp.train(X_train, y_train, epochs=1000)
+
+# --- Evaluate ---
+y_pred = mlp.predict(X_test)
+y_true = np.argmax(y_test, axis=1)
+accuracy = np.mean(y_pred == y_true)
+print("\nTest Accuracy:", accuracy)
+print("True Labels: ", y_true)
+print("Predicted Labels:", y_pred)
+
+# --- User Input Prediction ---
+print("\nEnter flower measurements to predict Iris class:")
+sepal_length = float(input("Sepal Length (cm): "))
+sepal_width = float(input("Sepal Width (cm): "))
+petal_length = float(input("Petal Length (cm): "))
+petal_width = float(input("Petal Width (cm): "))
+user_input = np.array([[sepal_length, sepal_width, petal_length, petal_width]])
+user_input_scaled = scaler.transform(user_input)
+user_pred = mlp.predict(user_input_scaled)[0]
+print("\nPredicted Class Label:", user_pred)
+print("Predicted Class Name:", class_names[user_pred])
+
+----------------------------------
+2. MLP Using Scikit-learn
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import accuracy_score
+
+# Load dataset
+iris = load_iris()
+X, y = iris.data, iris.target
+class_names = iris.target_names
+
+# Train-test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Scale features
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Define MLP model
+mlp = MLPClassifier(
+    hidden_layer_sizes=(8, 8),
+    activation='relu',
+    solver='adam',
+    max_iter=1000,
+    random_state=42
+)
+
+# Train model
+mlp.fit(X_train, y_train)
+
+# Predictions for test set
+y_pred = mlp.predict(X_test)
+print("Test Accuracy:", accuracy_score(y_test, y_pred))
+
+# ---- User Input Section ----
+print("\nEnter flower measurements to predict Iris class:")
+sepal_length = float(input("Sepal Length (cm): "))
+sepal_width = float(input("Sepal Width (cm): "))
+petal_length = float(input("Petal Length (cm): "))
+petal_width = float(input("Petal Width (cm): "))
+user_data = [[sepal_length, sepal_width, petal_length, petal_width]]
+user_data_scaled = scaler.transform(user_data)
+predicted_class = mlp.predict(user_data_scaled)[0]
+print("\nPredicted Class Label:", predicted_class)
+print("Predicted Class Name:", class_names[predicted_class])
+
+---------------------------------------------------
+
+
+1. Ensemble Classification: Random Forest & AdaBoost
+File Name: ensemble_classification_iris.py
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+# Load dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+# --- RANDOM FOREST CLASSIFIER ---
+rf_model = RandomForestClassifier(n_estimators=100, random_state=42)
+rf_model.fit(X_train, y_train)
+rf_predictions = rf_model.predict(X_test)
+
+print("Random Forest Classifier Results")
+print("Accuracy:", accuracy_score(y_test, rf_predictions))
+print("Classification Report:\n", classification_report(y_test, rf_predictions))
+
+# --- ADA BOOST CLASSIFIER ---
+ada_model = AdaBoostClassifier(n_estimators=100, random_state=42)
+ada_model.fit(X_train, y_train)
+ada_predictions = ada_model.predict(X_test)
+
+print("\nAdaBoost Classifier Results")
+print("Accuracy:", accuracy_score(y_test, ada_predictions))
+print("Classification Report:\n", classification_report(y_test, ada_predictions))
+
+------------------------------------------
+2. Ensemble Regression: Random Forest & AdaBoost
+File Name: ensemble_regression_california_housing.py
+
+
+from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestRegressor, AdaBoostRegressor
+from sklearn.metrics import mean_squared_error, r2_score
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Load dataset
+data = fetch_california_housing()
+X = data.data
+y = data.target
+
+# Display feature names for user input
+print("Feature names (California Housing Dataset):")
+for i, feature in enumerate(data.feature_names):
+    print(f"{i+1}. {feature}")
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+# --- RANDOM FOREST REGRESSOR ---
+rf_regressor = RandomForestRegressor(n_estimators=100, random_state=42)
+rf_regressor.fit(X_train, y_train)
+rf_predictions = rf_regressor.predict(X_test)
+
+print("Random Forest Regressor Results")
+print("Mean Squared Error:", mean_squared_error(y_test, rf_predictions))
+print("R² Score:", r2_score(y_test, rf_predictions))
+
+# --- ADA BOOST REGRESSOR ---
+ada_regressor = AdaBoostRegressor(n_estimators=100, random_state=42)
+ada_regressor.fit(X_train, y_train)
+ada_predictions = ada_regressor.predict(X_test)
+
+print("\nAdaBoost Regressor Results")
+print("Mean Squared Error:", mean_squared_error(y_test, ada_predictions))
+print("R² Score:", r2_score(y_test, ada_predictions))
+
+# --- USER INPUT FOR PREDICTION ---
+print("\nEnter values to predict house price (use realistic values):")
+user_input = []
+for feature in data.feature_names:
+    value = float(input(f"Enter value for {feature}: "))
+    user_input.append(value)
+user_input = np.array(user_input).reshape(1, -1)
+
+rf_user_pred = rf_regressor.predict(user_input)[0]
+ada_user_pred = ada_regressor.predict(user_input)[0]
+
+print("\nPredicted Median House Value (in $100,000s):")
+print(f"Random Forest Prediction: {rf_user_pred:.3f}")
+print(f"AdaBoost Prediction: {ada_user_pred:.3f}")
+
+# --- VISUALIZATION ---
+plt.figure(figsize=(12, 5))
+plt.subplot(1, 2, 1)
+plt.scatter(y_test, rf_predictions, alpha=0.5, color='green')
+plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'r--', lw=2)
+plt.xlabel('Actual Values')
+plt.ylabel('Predicted Values')
+plt.title('Random Forest Regressor')
+
+plt.subplot(1, 2, 2)
+plt.scatter(y_test, ada_predictions, alpha=0.5, color='blue')
+plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'r--', lw=2)
+plt.xlabel('Actual Values')
+plt.ylabel('Predicted Values')
+plt.title('AdaBoost Regressor')
+plt.tight_layout()
+plt.show()
+
+--------------------------------------------------
+
+c4.5
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.metrics import accuracy_score, classification_report
+
+data = { 
+    'Outlook': ['Sunny', 'Sunny', 'Overcast', 'Rain', 'Rain', 'Rain', 'Overcast', 
+                'Sunny', 'Sunny', 'Rain', 'Sunny', 'Overcast', 'Overcast', 'Rain'], 
+    'Temperature': ['Hot', 'Hot', 'Hot', 'Mild', 'Cool', 'Cool', 'Cool', 
+                    'Mild', 'Cool', 'Mild', 'Mild', 'Mild', 'Hot', 'Mild'], 
+    'Humidity': ['High', 'High', 'High', 'High', 'Normal', 'Normal', 'Normal', 
+                 'High', 'Normal', 'Normal', 'Normal', 'High', 'Normal', 'High'], 
+    'Wind': ['Weak', 'Strong', 'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 
+             'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 'Weak', 'Strong'], 
+    'PlayTennis': ['No', 'No', 'Yes', 'Yes', 'Yes', 'No', 'Yes', 
+                   'No', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No'] 
+} 
+
+df = pd.DataFrame(data)
+df_encoded = pd.get_dummies(df[['Outlook', 'Temperature', 'Humidity', 'Wind']]) 
+y = df['PlayTennis'].map({'No': 0, 'Yes': 1})
+
+
+X_train, X_test, y_train, y_test = train_test_split(df_encoded, y, test_size = 0.3, random_state = 42)
+model = DecisionTreeClassifier(criterion='entropy', random_state=42)
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test) 
+
+print("Accuracy:", accuracy_score(y_test, y_pred)) 
+print("\nClassification Report:\n", classification_report(y_test, y_pred)) 
+
+tree_rules = export_text(model, feature_names=list(X_train.columns))
+print("\nDecision Tree Rules: \n", tree_rules)
+
+------------------------------------------------------
+ id3
+
+
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+	data = { 
+    'Outlook': ['Sunny', 'Sunny', 'Overcast', 'Rain', 'Rain', 'Rain', 'Overcast', 
+                'Sunny', 'Sunny', 'Rain', 'Sunny', 'Overcast', 'Overcast', 'Rain'], 
+    'Temperature': ['Hot', 'Hot', 'Hot', 'Mild', 'Cool', 'Cool', 'Cool', 
+                    'Mild', 'Cool', 'Mild', 'Mild', 'Mild', 'Hot', 'Mild'], 
+    'Humidity': ['High', 'High', 'High', 'High', 'Normal', 'Normal', 'Normal', 
+                 'High', 'Normal', 'Normal', 'Normal', 'High', 'Normal', 'High'], 
+    'Wind': ['Weak', 'Strong', 'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 
+             'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 'Weak', 'Strong'], 
+    'PlayTennis': ['No', 'No', 'Yes', 'Yes', 'Yes', 'No', 'Yes', 
+                   'No', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No'] 
+}
+
+df = pd.DataFrame(data)
+X = df[['Outlook', 'Temperature', 'Humidity', 'Wind']]
+Y = df['PlayTennis']
+X_encoded = pd.get_dummies(X)
+model = DecisionTreeClassifier(criterion='entropy')
+
+model.fit(X_encoded, Y)
+tree_rules = export_text(model, feature_names = list(X_encoded.columns))
+print(tree_rules)

@@ -1,0 +1,256 @@
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Sample Data
+data = {
+    'age': [23, 45, 30, 22, 45, 23],
+    'gender': ['Male', 'Female', 'Male', 'Female', 'Female', 'Male']
+}
+
+df = pd.DataFrame(data)
+print("Original Data:\n", df)
+
+# Initialize LabelEncoder
+le = LabelEncoder()
+
+# Encode age and gender
+df['age_encoded'] = le.fit_transform(df['age'])
+df['gender_encoded'] = le.fit_transform(df['gender'])
+
+print("\nEncoded Data:\n", df)
+
+# Plot barplots to show differences
+plt.figure(figsize=(12,5))
+
+# Age comparison
+plt.subplot(1,2,1)
+sns.barplot(x=df.index, y=df['age'], color='skyblue', label='Original Age')
+sns.barplot(x=df.index, y=df['age_encoded'], color='salmon', alpha=0.6, label='Encoded Age')
+plt.title("Original vs Encoded Age")
+plt.legend()
+
+# Gender comparison
+plt.subplot(1,2,2)
+sns.barplot(x=df.index, y=df['gender'].apply(lambda x: 1 if x=='Male' else 0), color='skyblue', label='Original Gender (M=1,F=0)')
+sns.barplot(x=df.index, y=df['gender_encoded'], color='salmon', alpha=0.6, label='Encoded Gender')
+plt.title("Original vs Encoded Gender")
+plt.legend()
+
+plt.tight_layout()
+plt.show()
+
+
+
+
+----------------------------------------------------------
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Sample Data with 'Other' in gender
+data = {
+    'age': [23, 45, 30, 22, 45, 23, 29],
+    'gender': ['Male', 'Female', 'Male', 'Female', 'Female', 'Male', 'Other']
+}
+
+df = pd.DataFrame(data)
+print("Original Data:\n", df)
+
+# Initialize LabelEncoder
+le_age = LabelEncoder()
+le_gender = LabelEncoder()
+
+# Encode age and gender separately
+df['age_encoded'] = le_age.fit_transform(df['age'])
+df['gender_encoded'] = le_gender.fit_transform(df['gender'])
+
+print("\nEncoded Data:\n", df)
+
+# Plot barplots
+plt.figure(figsize=(12,5))
+
+# Age comparison
+plt.subplot(1,2,1)
+sns.barplot(x=df.index, y=df['age'], color='skyblue', label='Original Age')
+sns.barplot(x=df.index, y=df['age_encoded'], color='salmon', alpha=0.6, label='Encoded Age')
+plt.title("Original vs Encoded Age")
+plt.legend()
+
+# Gender comparison
+plt.subplot(1,2,2)
+# Map original gender to numeric for plotting
+gender_map = {'Male':1, 'Female':0, 'Other':2}
+sns.barplot(x=df.index, y=df['gender'].map(gender_map), color='skyblue', label='Original Gender')
+sns.barplot(x=df.index, y=df['gender_encoded'], color='salmon', alpha=0.6, label='Encoded Gender')
+plt.title("Original vs Encoded Gender")
+plt.legend()
+
+plt.tight_layout()
+plt.show()
+
+
+
+--------------------------------------------------
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Sample Data with 'Other' in gender
+data = {
+    'age': [23, 45, 30, 22, 45, 23, 29],
+    'gender': ['Male', 'Female', 'Male', 'Female', 'Female', 'Male', 'Other']
+}
+
+df = pd.DataFrame(data)
+print("Original Data:\n", df)
+
+# Initialize LabelEncoder
+le_age = LabelEncoder()
+le_gender = LabelEncoder()
+
+# Encode age and gender separately
+df['age_encoded'] = le_age.fit_transform(df['age'])
+df['gender_encoded'] = le_gender.fit_transform(df['gender'])
+
+print("\nEncoded Data:\n", df)
+
+# Bar plot using plt.bar()
+x = np.arange(len(df))  # x-axis positions
+
+plt.figure(figsize=(12,5))
+
+# Age comparison
+plt.bar(x - 0.2, df['age'], width=0.4, color='skyblue', label='Original Age')
+plt.bar(x + 0.2, df['age_encoded'], width=0.4, color='salmon', label='Encoded Age')
+plt.title("Original vs Encoded Age")
+plt.xlabel("Index")
+plt.ylabel("Age / Encoded Age")
+plt.legend()
+plt.show()
+
+# Gender comparison
+plt.figure(figsize=(12,5))
+# Map original gender to numeric for plotting
+gender_map = {'Male':1, 'Female':0, 'Other':2}
+plt.bar(x - 0.2, df['gender'].map(gender_map), width=0.4, color='skyblue', label='Original Gender')
+plt.bar(x + 0.2, df['gender_encoded'], width=0.4, color='salmon', label='Encoded Gender')
+plt.title("Original vs Encoded Gender")
+plt.xlabel("Index")
+plt.ylabel("Gender / Encoded Gender")
+plt.legend()
+plt.show()
+
+
+
+==================================
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+import matplotlib.pyplot as plt
+
+# 1️⃣ Load data
+df = pd.read_csv("bank.csv")
+
+# 2️⃣ View first few rows
+print(df.head())
+
+# 3️⃣ Convert target variable to numeric (yes → 1, no → 0)
+df['subscribed'] = df['subscribed'].map({'yes': 1, 'no': 0})
+
+# 4️⃣ Select X and y
+X = df[['age']]        # Feature
+y = df['subscribed']   # Target
+
+# 5️⃣ Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# 6️⃣ Create and train logistic regression model
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+# 7️⃣ Predict on test data
+y_pred = model.predict(X_test)
+
+# 8️⃣ Evaluate performance
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+# 9️⃣ Visualize results
+plt.scatter(X_test, y_test, color='blue', label='Actual')
+plt.scatter(X_test, y_pred, color='red', marker='x', label='Predicted')
+plt.xlabel('Age')
+plt.ylabel('Subscribed (0=No, 1=Yes)')
+plt.title('Logistic Regression Prediction')
+plt.legend()
+plt.show()
+
+
+=============================
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# 1️⃣ Load data
+df = pd.read_csv("bank.csv")
+
+# 2️⃣ Ensure target column is correct
+# (rename or adjust based on your dataset)
+# If target column name is something else like "y", change it below
+if 'subscribed' not in df.columns:
+    df.rename(columns={'y': 'subscribed'}, inplace=True)
+
+# 3️⃣ Box plot
+plt.figure(figsize=(6, 5))
+sns.boxplot(x='subscribed', y='age', data=df, palette='Set2')
+
+# 4️⃣ Title and labels
+plt.title('Age Distribution by Subscription Status', fontsize=14)
+plt.xlabel('Subscribed (yes / no)', fontsize=12)
+plt.ylabel('Age', fontsize=12)
+
+plt.show()
+
+
+
+=======================================
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# 1️⃣ Load the dataset
+df = pd.read_csv("bank.csv")
+
+# 2️⃣ Ensure target column is named 'subscribed'
+if 'subscribed' not in df.columns:
+    df.rename(columns={'y': 'subscribed'}, inplace=True)
+
+# 3️⃣ Create the boxplot for balance vs subscribed
+plt.figure(figsize=(6, 5))
+sns.boxplot(x='subscribed', y='balance', data=df, palette='Set3')
+
+# 4️⃣ Add labels and title
+plt.title('Balance Distribution by Subscription Status', fontsize=14)
+plt.xlabel('Subscribed (yes / no)', fontsize=12)
+plt.ylabel('Account Balance', fontsize=12)
+
+plt.show()
+===================
+# Check columns
+print(df.columns)
+
+# Use gender as x in boxplot instead of age
+plt.figure(figsize=(6,5))
+sns.boxplot(x='gender', y='balance', data=df, palette='Set2')
+plt.title('Balance Distribution by Gender')
+plt.xlabel('Gender')
+plt.ylabel('Balance')
+plt.show()
+
+
+===============================================
